@@ -396,7 +396,15 @@ XrResult XRAPI_CALL value(XrSession session,const XrActionStateGetInfo* info,XrA
  if(raw<.25f)h.high=false;}return r;
 }
 XrResult XRAPI_CALL proc(XrInstance i,const char* name,PFN_xrVoidFunction* out){
- auto r=next(i,name,out);if(XR_FAILED(r))return r;
+ if(!out || !name)return XR_ERROR_VALIDATION_FAILURE;
+ *out=nullptr;
+ if(!strcmp(name,"xrGetInstanceProcAddr")){
+    *out=reinterpret_cast<PFN_xrVoidFunction>(proc);
+    return XR_SUCCESS;
+ }
+ // During negotiation the loader has not supplied downstream dispatch yet.
+ if(!next)return XR_ERROR_FUNCTION_UNSUPPORTED;
+ auto r=next(i,name,out);if(XR_FAILED(r) || !i)return r;
 #define WRAP(n,fn) if(!strcmp(name,n))*out=reinterpret_cast<PFN_xrVoidFunction>(fn)
  WRAP("xrCreateAction",action);WRAP("xrCreateActionSpace",space);WRAP("xrLocateViews",views);WRAP("xrGetActionStateFloat",value);
  if(applyPulse)WRAP("xrApplyHapticFeedback",gamePulse);
@@ -407,8 +415,8 @@ XrResult XRAPI_CALL proc(XrInstance i,const char* name,PFN_xrVoidFunction* out){
  WRAP("xrCreateSession",markerCreate);WRAP("xrEndFrame",markerEnd);WRAP("xrDestroySession",markerDestroy);return r;
 }
 XrResult XRAPI_CALL start(const XrInstanceCreateInfo* info,const XrApiLayerCreateInfo* layer,XrInstance* out){
- auto n=layer->nextInfo;auto copy=*layer;copy.nextInfo=n->next;auto r=n->nextCreateApiLayerInstance(info,&copy,out);
- if(XR_FAILED(r))return r;next=n->nextGetInstanceProcAddr;instance=*out;
+ auto n=layer->nextInfo;auto copy=*layer;copy.nextInfo=n->next;auto previous=next;next=n->nextGetInstanceProcAddr;auto r=n->nextCreateApiLayerInstance(info,&copy,out);
+ if(XR_FAILED(r)){next=previous;return r;}instance=*out;
 #define GET(name,var) if(XR_FAILED(next(instance,name,reinterpret_cast<PFN_xrVoidFunction*>(&var))))return XR_ERROR_INITIALIZATION_FAILED
  GET("xrCreateAction",createAction);GET("xrCreateActionSpace",createSpace);GET("xrLocateViews",locateViews);GET("xrLocateSpace",locateSpace);GET("xrGetActionStateFloat",readFloat);GET("xrPathToString",pathString);
  GET("xrCreateSession",realCreateSession);GET("xrEndFrame",endFrame);GET("xrDestroySession",destroySession);

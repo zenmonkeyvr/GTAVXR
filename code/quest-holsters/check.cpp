@@ -48,6 +48,9 @@ int wmain(int argc,wchar_t** argv){
  available.fill(0);for(int i=0;i<5;i++)available[i]=1;
  puts("Full catalog, eight sectors, cycle wrap, ammo and radial rendering passed");
  auto loader=LoadLibraryW(argv[1]);if(!loader)return 2;
+ PFN_xrVoidFunction early{};
+ assert(proc(XR_NULL_HANDLE,"xrEnumerateInstanceExtensionProperties",&early)==XR_ERROR_FUNCTION_UNSUPPORTED && !early);
+ assert(proc(XR_NULL_HANDLE,"xrGetInstanceProcAddr",&early)==XR_SUCCESS && early);
  auto enumerate=(PFN_xrEnumerateApiLayerProperties)GetProcAddress(loader,"xrEnumerateApiLayerProperties");
  XrApiLayerProperties props[64]{};for(auto& p:props)p.type=XR_TYPE_API_LAYER_PROPERTIES;
  uint32_t count=0;assert(enumerate(64,&count,props)==XR_SUCCESS);bool found=false;

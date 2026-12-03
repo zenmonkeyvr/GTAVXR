@@ -1,4 +1,6 @@
-GTAVXR Holsters and Native VR Weapon Wheel — community beta 1
+GTAVXR Holsters and Native VR Weapon Wheel — community beta 2
+
+Updating from beta 1? Close GTA, extract this release into a new folder and run Set up holsters.cmd again. Your existing Suite script and saved holster positions carry over.
 
 1. Install GTAVXR 1.0.5 by LVL for GTA V Legacy Story Mode. Close the game.
 2. Extract this entire download. Run “Set up holsters.cmd” and choose GTA5.exe in your Legacy installation. First-time setup uses the internet to download three checksum-verified NuGet packages. It reads the HUD from your game and generates the weapon pictures locally. No administrator access is needed.
